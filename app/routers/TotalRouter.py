@@ -23,6 +23,8 @@ router = APIRouter(
         description="Get total absolute and relative matches to the given query with filters applied",
         response_model=TotalResponse
 )
+
 async def get_total_results(query: list[str], filters: list[Filter], search_service: Annotated[Search, Depends(get_search_service)]):
-    search_service.search(query, filters)
-    return TotalResponse(absolute=1, relative=0.5)
+    # Returns an array of tuples (position in file, text ID originated from)
+    search_results, total_words = search_service.search(query, filters)
+    return TotalResponse(absolute=len(search_results), relative=(len(search_results)/total_words) * 1e6 if total_words > 0 else 0)

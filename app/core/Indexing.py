@@ -9,7 +9,7 @@ class Indexing:
         self.part_of_speech_index = {}
         self.part_of_speech_all = {}
         self.semantic_group_index = {}
-
+        self.count = 0
         self.words = {}
 
     def build_index(self):
@@ -48,6 +48,8 @@ class Indexing:
             if i % 1000000 == 0:
                 print(f"[Indexing] Processed {i} words")
 
+        self.count = i
+
     # Returns the matches for a given index and search term
     def get(self, index_name:str, search_term: str) -> list[tuple[int, str]]:
         index = None
@@ -77,3 +79,6 @@ class Indexing:
             return index.get(search_term, [])
         else:
             return index
+        
+    def get_total_words(self) -> int:
+        return self.count

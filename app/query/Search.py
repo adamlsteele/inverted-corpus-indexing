@@ -57,20 +57,35 @@ class Search:
             return []
         
         current_matches = None # Allows for intersection/union with previous matches
-        count = 0
-        for query in parsed_query:
+
+        # If the next query is an OR query, 
+        or_matches = None
+
+        for i, query in enumerate(parsed_query):
+            # Attemps to get the next query item if one is available
+            if i < len(parsed_query) - 1:
+                next_query = parsed_query[i + 1]
+            else:
+                next_query = None
+
+            # If the next query is an OR query, it means we want to allow the next word in sequence to be either the current query or next query
+            # e.g - If searching for 'on' 'a' 'walk' 'OR run', we are caching results for 'on' 'a' so that the second part (run) can be compared too against 'on' 'a', rather than 'on' 'a' 'walk'
+            if next_query:
+                if next_query.or_clause:
+                    # Cache the matches leading up to both parts of the OR query
+                    or_matches = current_matches
+            
             matches = self.indexing_service.get(query.type, query.value)
+
             if current_matches is not None:
-                # Indicates that this and the previous query are part of an OR clause
-                # This means we want to create a union of the current and previous matches
                 if query.or_clause:
-                    current_matches = self._union_matches(current_matches, matches, count)
-                # Indicates that a match must be both a part of the previous and current query
-                # This means we want to create an intersection of the current and previous matches
+                    second_part_matches = self._intersect_matches(or_matches, matches)
+                    current_matches = self._union_matches(current_matches, second_part_matches)
+                    or_matches = None
                 else:
-                    current_matches = self._intersect_matches(current_matches, matches, count)
+                    current_matches = self._intersect_matches(current_matches, matches)
             else:
                 current_matches = matches
-            count += 1
+
         print(f"[Search] Produced {len(current_matches)} matches")
-        return current_matches
+        return current_matches, self.indexing_service.get_total_words()

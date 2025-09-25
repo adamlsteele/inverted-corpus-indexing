@@ -12,12 +12,12 @@ async def lifespan(app: FastAPI):
     print("[API] FastAPI Starting")
 
     print("[API] Initialising indexing service")
-    indexing_service = Indexing(file_path='data/asdf.csv')
+    indexing_service = Indexing(file_path='data/test.csv')
     indexing_service.build_index()
 
     print("[API] Initialising metadata service")
     metadata_service = Metadata()
-    metadata_service.load("data/files.txt")
+    #metadata_service.load("data/files.txt")
 
     print("[API] Initialising search service")
     search_service = Search(indexing_service=indexing_service, metadata_service=metadata_service)
