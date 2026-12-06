@@ -1,3 +1,7 @@
+*Created a while ago to combat the scalability and time limitations of the current backend systems used*:
+- O(n) search times on average
+- Ability to store one truth index allowing for stateless backend
+
 # Inverted Corpus Indexing
 Search engine tool specifically designed for corpus use that allows for hybrid search patterns like 'the OR an NOUN"
 
